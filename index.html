@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Книжный дневник</title>
+    
+    <!-- ===== ИКОНКИ ДЛЯ ЯРЛЫКА ===== -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23f7f0e6'/><rect x='20' y='25' width='60' height='50' rx='4' fill='%23dac5b0' stroke='%23b3927a' stroke-width='2'/><line x1='30' y1='35' x2='70' y2='35' stroke='%23b3927a' stroke-width='2' stroke-linecap='round'/><line x1='30' y1='45' x2='70' y2='45' stroke='%23b3927a' stroke-width='2' stroke-linecap='round'/><line x1='30' y1='55' x2='60' y2='55' stroke='%23b3927a' stroke-width='2' stroke-linecap='round'/><rect x='20' y='25' width='8' height='50' rx='2' fill='%23b3927a'/><polygon points='80,25 88,30 80,35' fill='%23c29a7a'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23f7f0e6'/><rect x='20' y='25' width='60' height='50' rx='4' fill='%23dac5b0' stroke='%23b3927a' stroke-width='2'/><line x1='30' y1='35' x2='70' y2='35' stroke='%23b3927a' stroke-width='2' stroke-linecap='round'/><line x1='30' y1='45' x2='70' y2='45' stroke='%23b3927a' stroke-width='2' stroke-linecap='round'/><line x1='30' y1='55' x2='60' y2='55' stroke='%23b3927a' stroke-width='2' stroke-linecap='round'/><rect x='20' y='25' width='8' height='50' rx='2' fill='%23b3927a'/><polygon points='80,25 88,30 80,35' fill='%23c29a7a'/></svg>">
+    <link rel="manifest" href="data:application/json,{'name':'Книжный дневник','short_name':'Книги','start_url':'/','display':'standalone','background_color':'#f7f0e6','theme_color':'#dac5b0'}">
+
     <style>
         * {
             margin: 0;
@@ -195,7 +201,6 @@
             background: #cdb49b;
         }
 
-        /* ===== МОДАЛКА ===== */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -299,7 +304,6 @@
             color: #6a4f39;
         }
 
-        /* Для красивого выбора месяца */
         .month-selector {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -432,7 +436,6 @@
             let selectedMonth = new Date().getMonth();
             let selectedYear = new Date().getFullYear();
 
-            // ===== ЗАГРУЗКА =====
             function loadBooks() {
                 const saved = localStorage.getItem('warmBookJournal');
                 if (saved) {
@@ -442,7 +445,6 @@
                         books = [];
                     }
                 } else {
-                    // Примеры для красоты
                     books = [
                         { id: Date.now() + 1, title: 'Мастер и Маргарита', author: 'Булгаков', rating: 5, note: 'Великолепно!', month: 3, year: 2026 },
                         { id: Date.now() + 2, title: '451° по Фаренгейту', author: 'Брэдбери', rating: 4, note: 'Очень атмосферно.', month: 4, year: 2026 },
@@ -459,17 +461,11 @@
                 render();
             }
 
-            function getMonthName(month) {
-                const names = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-                return names[month];
-            }
-
             function getMonthNamePrepositional(month) {
                 const names = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
                 return names[month];
             }
 
-            // ===== РЕНДЕР =====
             function render() {
                 const container = document.getElementById('shelvesContainer');
 
@@ -483,7 +479,6 @@
                     return;
                 }
 
-                // Группируем
                 const groups = {};
                 for (const book of books) {
                     const key = `${book.year}-${String(book.month).padStart(2, '0')}`;
@@ -493,7 +488,6 @@
                     groups[key].books.push(book);
                 }
 
-                // Сортируем ключи: сначала по году (от новых), потом по месяцу (от новых)
                 const sortedKeys = Object.keys(groups).sort((a, b) => {
                     const [yearA, monthA] = a.split('-').map(Number);
                     const [yearB, monthB] = b.split('-').map(Number);
@@ -515,7 +509,6 @@
                     let num = 1;
                     for (const book of group.books) {
                         const stars = book.rating > 0 ? '★'.repeat(book.rating) : '';
-                        const notePreview = book.note ? ` 📝` : '';
                         html += `
                             <div class="book-item" data-id="${book.id}">
                                 <span class="book-number">${num}.</span>
@@ -532,7 +525,6 @@
 
                 container.innerHTML = html;
 
-                // Удаление
                 document.querySelectorAll('.del-btn-mini').forEach(btn => {
                     btn.addEventListener('click', function(e) {
                         e.stopPropagation();
@@ -552,7 +544,6 @@
                 return div.innerHTML;
             }
 
-            // ===== ВЫДЕЛЕНИЕ ТЕКУЩЕГО МЕСЯЦА В МОДАЛКЕ =====
             function highlightCurrentMonth() {
                 const buttons = document.querySelectorAll('#monthSelector button');
                 buttons.forEach(btn => {
@@ -564,13 +555,11 @@
                 document.getElementById('bookYear').value = selectedYear;
             }
 
-            // ===== МОДАЛКА =====
             const modal = document.getElementById('modal');
             const openBtn = document.getElementById('openModalBtn');
             const closeBtn = document.getElementById('closeModalBtn');
             const saveBtn = document.getElementById('saveBookBtn');
 
-            // Выбор месяца в модалке
             document.querySelectorAll('#monthSelector button').forEach(btn => {
                 btn.addEventListener('click', function() {
                     document.querySelectorAll('#monthSelector button').forEach(b => b.classList.remove('active-month'));
@@ -579,7 +568,6 @@
                 });
             });
 
-            // Выбор года
             document.getElementById('bookYear').addEventListener('change', function() {
                 selectedYear = Number(this.value) || 2026;
             });
@@ -589,8 +577,6 @@
                 document.getElementById('bookAuthor').value = '';
                 document.getElementById('bookRating').value = '0';
                 document.getElementById('bookNote').value = '';
-
-                // Ставим текущий месяц и год
                 const now = new Date();
                 selectedMonth = now.getMonth();
                 selectedYear = now.getFullYear();
@@ -635,7 +621,6 @@
                 modal.classList.remove('active');
             });
 
-            // ===== ЭКСПОРТ =====
             document.getElementById('exportBtn').addEventListener('click', () => {
                 const data = JSON.stringify(books, null, 2);
                 const blob = new Blob([data], { type: 'application/json' });
@@ -649,7 +634,6 @@
                 URL.revokeObjectURL(url);
             });
 
-            // ===== ИМПОРТ =====
             document.getElementById('importBtn').addEventListener('click', () => {
                 document.getElementById('fileInput').click();
             });
