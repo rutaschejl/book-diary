@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Книжный дневник</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: #f7f0e6;
+            color: #3e2e1f;
+            padding: 20px 16px 100px 16px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+            padding-top: 8px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            color: #5c3f2b;
+            border-bottom: 2px solid #dac5b0;
+            display: inline-block;
+            padding-bottom: 6px;
+            text-shadow: 0 1px 0 #fff4e8;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #9a7b64;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .add-btn-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .add-btn {
+            background: #dac5b0;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 40px;
+            font-size: 20px;
+            font-family: 'Georgia', serif;
+            color: #3e2e1f;
+            box-shadow: 0 4px 12px rgba(94, 67, 44, 0.15);
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 0.5px;
+        }
+
+        .add-btn:active {
+            transform: scale(0.95);
+            background: #cdb49b;
+        }
+
+        .month-shelf {
+            background: #efe6db;
+            border-radius: 20px;
+            padding: 16px 14px;
+            margin-bottom: 28px;
+            box-shadow: inset 0 2px 8px rgba(94, 67, 44, 0.08), 0 6px 18px rgba(94, 67, 44, 0.10);
+            border: 1px solid #e2d2c2;
+        }
+
+        .month-title {
+            font-size: 20px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #5c3f2b;
+            border-bottom: 2px solid #dac5b0;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .month-title span {
+            background: #dac5b0;
+            font-size: 14px;
+            padding: 2px 16px;
+            border-radius: 30px;
+            color: #3e2e1f;
+        }
+
+        .book-item {
+            background: #fcf7f0;
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin-bottom: 8px;
+            border-left: 4px solid #b3927a;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .book-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .book-number {
+            color: #b3927a;
+            font-size: 14px;
+            font-weight: 700;
+            min-width: 28px;
+        }
+
+        .book-item .title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #3e2e1f;
+        }
+
+        .book-item .author {
+            font-size: 14px;
+            color: #7a5f4a;
+            font-style: italic;
+        }
+
+        .book-item .rating-mini {
+            margin-left: auto;
+            font-size: 14px;
+            color: #c29a7a;
+            letter-spacing: 1px;
+        }
+
+        .book-item .del-btn-mini {
+            background: none;
+            border: none;
+            color: #d4b8a8;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 4px;
+            transition: 0.15s;
+        }
+
+        .book-item .del-btn-mini:active {
+            color: #a67a64;
+            transform: scale(1.2);
+        }
+
+        .empty-msg {
+            color: #b0947c;
+            text-align: center;
+            padding: 18px 0 8px 0;
+            font-style: italic;
+            font-size: 15px;
+        }
+
+        .bottom-tools {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 16px;
+            pointer-events: none;
+        }
+
+        .bottom-tools button {
+            pointer-events: auto;
+            background: #dac5b0;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-family: 'Georgia', serif;
+            font-size: 14px;
+            color: #3e2e1f;
+            box-shadow: 0 4px 16px rgba(94, 67, 44, 0.20);
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #ccb9a6;
+            flex: 0 1 auto;
+        }
+
+        .bottom-tools button:active {
+            transform: scale(0.93);
+            background: #cdb49b;
+        }
+
+        /* ===== МОДАЛКА ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(62, 46, 31, 0.5);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 999;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fcf7f0;
+            border-radius: 28px;
+            padding: 28px 24px 32px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25);
+            border: 1px solid #e2d2c2;
+        }
+
+        .modal-box h2 {
+            font-weight: 400;
+            font-size: 24px;
+            color: #5c3f2b;
+            border-bottom: 2px solid #dac5b0;
+            padding-bottom: 10px;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .modal-box label {
+            font-size: 15px;
+            color: #4d3827;
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 4px;
+        }
+
+        .modal-box input,
+        .modal-box textarea,
+        .modal-box select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 16px;
+            border: 1px solid #dac5b0;
+            background: #fffcf7;
+            font-size: 16px;
+            font-family: 'Georgia', serif;
+            color: #3e2e1f;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .modal-box input:focus,
+        .modal-box textarea:focus,
+        .modal-box select:focus {
+            border-color: #b3927a;
+            box-shadow: 0 0 0 3px rgba(179, 146, 122, 0.2);
+        }
+
+        .modal-box textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            justify-content: flex-end;
+        }
+
+        .modal-actions button {
+            padding: 12px 28px;
+            border-radius: 40px;
+            border: none;
+            font-size: 16px;
+            font-family: 'Georgia', serif;
+            background: #dac5b0;
+            color: #3e2e1f;
+            cursor: pointer;
+            transition: 0.15s;
+            flex: 1;
+        }
+
+        .modal-actions button:active {
+            transform: scale(0.95);
+        }
+
+        .modal-actions .cancel-btn {
+            background: #efe6db;
+            color: #6a4f39;
+        }
+
+        /* Для красивого выбора месяца */
+        .month-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .month-selector button {
+            background: #efe6db;
+            border: 1px solid #dac5b0;
+            padding: 8px 0;
+            border-radius: 12px;
+            font-family: 'Georgia', serif;
+            font-size: 14px;
+            color: #3e2e1f;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .month-selector button:active {
+            background: #dac5b0;
+            transform: scale(0.95);
+        }
+
+        .month-selector button.active-month {
+            background: #dac5b0;
+            border-color: #b3927a;
+            font-weight: 700;
+        }
+
+        .year-input {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .year-input label {
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .year-input input {
+            width: 80px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            border: 1px solid #dac5b0;
+            font-family: 'Georgia', serif;
+            font-size: 16px;
+            background: #fffcf7;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>📚 Прочитанные книги</h1>
+        <p>по месяцам</p>
+    </div>
+
+    <div class="add-btn-wrap">
+        <button class="add-btn" id="openModalBtn">+ Добавить книгу</button>
+    </div>
+
+    <div id="shelvesContainer"></div>
+
+    <!-- ===== МОДАЛКА ===== -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-box">
+            <h2>➕ Новая книга</h2>
+
+            <label>Название</label>
+            <input type="text" id="bookTitle" placeholder="Название книги">
+
+            <label>Автор</label>
+            <input type="text" id="bookAuthor" placeholder="Автор">
+
+            <label>Оценка</label>
+            <select id="bookRating">
+                <option value="0">—</option>
+                <option value="1">★</option>
+                <option value="2">★★</option>
+                <option value="3">★★★</option>
+                <option value="4">★★★★</option>
+                <option value="5">★★★★★</option>
+            </select>
+
+            <label>Заметка / впечатление</label>
+            <textarea id="bookNote" placeholder="Что вы думаете об этой книге?"></textarea>
+
+            <label>📅 Месяц прочтения</label>
+            <div class="month-selector" id="monthSelector">
+                <button data-month="0">Янв</button>
+                <button data-month="1">Фев</button>
+                <button data-month="2">Мар</button>
+                <button data-month="3">Апр</button>
+                <button data-month="4">Май</button>
+                <button data-month="5">Июн</button>
+                <button data-month="6">Июл</button>
+                <button data-month="7">Авг</button>
+                <button data-month="8">Сен</button>
+                <button data-month="9">Окт</button>
+                <button data-month="10">Ноя</button>
+                <button data-month="11">Дек</button>
+            </div>
+
+            <div class="year-input">
+                <label>Год:</label>
+                <input type="number" id="bookYear" value="2026" min="2000" max="2100">
+            </div>
+
+            <div class="modal-actions">
+                <button class="cancel-btn" id="closeModalBtn">Отмена</button>
+                <button id="saveBookBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== НИЖНИЕ КНОПКИ ===== -->
+    <div class="bottom-tools">
+        <button id="exportBtn">💾 Сохранить архив</button>
+        <button id="importBtn">📂 Восстановить</button>
+        <input type="file" id="fileInput" accept=".json" style="display:none">
+    </div>
+
+    <script>
+        (function() {
+            let books = [];
+            let selectedMonth = new Date().getMonth();
+            let selectedYear = new Date().getFullYear();
+
+            // ===== ЗАГРУЗКА =====
+            function loadBooks() {
+                const saved = localStorage.getItem('warmBookJournal');
+                if (saved) {
+                    try {
+                        books = JSON.parse(saved);
+                    } catch (e) {
+                        books = [];
+                    }
+                } else {
+                    // Примеры для красоты
+                    books = [
+                        { id: Date.now() + 1, title: 'Мастер и Маргарита', author: 'Булгаков', rating: 5, note: 'Великолепно!', month: 3, year: 2026 },
+                        { id: Date.now() + 2, title: '451° по Фаренгейту', author: 'Брэдбери', rating: 4, note: 'Очень атмосферно.', month: 4, year: 2026 },
+                        { id: Date.now() + 3, title: 'Преступление и наказание', author: 'Достоевский', rating: 5, note: 'Тяжело, но гениально.', month: 5, year: 2026 },
+                        { id: Date.now() + 4, title: 'Маленький принц', author: 'Сент-Экзюпери', rating: 5, note: 'Перечитывала в сотый раз', month: 5, year: 2026 },
+                    ];
+                }
+                render();
+                highlightCurrentMonth();
+            }
+
+            function saveBooks() {
+                localStorage.setItem('warmBookJournal', JSON.stringify(books));
+                render();
+            }
+
+            function getMonthName(month) {
+                const names = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+                return names[month];
+            }
+
+            function getMonthNamePrepositional(month) {
+                const names = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
+                return names[month];
+            }
+
+            // ===== РЕНДЕР =====
+            function render() {
+                const container = document.getElementById('shelvesContainer');
+
+                if (books.length === 0) {
+                    container.innerHTML = `
+                        <div class="month-shelf">
+                            <div class="month-title">📖 Пока нет книг</div>
+                            <div class="empty-msg">Добавьте первую книгу! 📚</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Группируем
+                const groups = {};
+                for (const book of books) {
+                    const key = `${book.year}-${String(book.month).padStart(2, '0')}`;
+                    if (!groups[key]) {
+                        groups[key] = { month: book.month, year: book.year, books: [] };
+                    }
+                    groups[key].books.push(book);
+                }
+
+                // Сортируем ключи: сначала по году (от новых), потом по месяцу (от новых)
+                const sortedKeys = Object.keys(groups).sort((a, b) => {
+                    const [yearA, monthA] = a.split('-').map(Number);
+                    const [yearB, monthB] = b.split('-').map(Number);
+                    if (yearA !== yearB) return yearB - yearA;
+                    return monthB - monthA;
+                });
+
+                let html = '';
+                for (const key of sortedKeys) {
+                    const group = groups[key];
+                    const monthName = getMonthNamePrepositional(group.month);
+                    html += `
+                        <div class="month-shelf">
+                            <div class="month-title">
+                                📅 ${monthName} ${group.year}
+                                <span>${group.books.length}</span>
+                            </div>
+                    `;
+                    let num = 1;
+                    for (const book of group.books) {
+                        const stars = book.rating > 0 ? '★'.repeat(book.rating) : '';
+                        const notePreview = book.note ? ` 📝` : '';
+                        html += `
+                            <div class="book-item" data-id="${book.id}">
+                                <span class="book-number">${num}.</span>
+                                <span class="title">${escapeHtml(book.title)}</span>
+                                <span class="author">— ${escapeHtml(book.author || 'Автор не указан')}</span>
+                                ${stars ? `<span class="rating-mini">${stars}</span>` : ''}
+                                <button class="del-btn-mini" data-id="${book.id}">✕</button>
+                            </div>
+                        `;
+                        num++;
+                    }
+                    html += `</div>`;
+                }
+
+                container.innerHTML = html;
+
+                // Удаление
+                document.querySelectorAll('.del-btn-mini').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const id = Number(this.dataset.id);
+                        if (confirm('Удалить книгу?')) {
+                            books = books.filter(b => b.id !== id);
+                            saveBooks();
+                        }
+                    });
+                });
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // ===== ВЫДЕЛЕНИЕ ТЕКУЩЕГО МЕСЯЦА В МОДАЛКЕ =====
+            function highlightCurrentMonth() {
+                const buttons = document.querySelectorAll('#monthSelector button');
+                buttons.forEach(btn => {
+                    btn.classList.remove('active-month');
+                    if (Number(btn.dataset.month) === selectedMonth) {
+                        btn.classList.add('active-month');
+                    }
+                });
+                document.getElementById('bookYear').value = selectedYear;
+            }
+
+            // ===== МОДАЛКА =====
+            const modal = document.getElementById('modal');
+            const openBtn = document.getElementById('openModalBtn');
+            const closeBtn = document.getElementById('closeModalBtn');
+            const saveBtn = document.getElementById('saveBookBtn');
+
+            // Выбор месяца в модалке
+            document.querySelectorAll('#monthSelector button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#monthSelector button').forEach(b => b.classList.remove('active-month'));
+                    this.classList.add('active-month');
+                    selectedMonth = Number(this.dataset.month);
+                });
+            });
+
+            // Выбор года
+            document.getElementById('bookYear').addEventListener('change', function() {
+                selectedYear = Number(this.value) || 2026;
+            });
+
+            function resetModal() {
+                document.getElementById('bookTitle').value = '';
+                document.getElementById('bookAuthor').value = '';
+                document.getElementById('bookRating').value = '0';
+                document.getElementById('bookNote').value = '';
+
+                // Ставим текущий месяц и год
+                const now = new Date();
+                selectedMonth = now.getMonth();
+                selectedYear = now.getFullYear();
+                highlightCurrentMonth();
+            }
+
+            openBtn.addEventListener('click', () => {
+                resetModal();
+                modal.classList.add('active');
+            });
+
+            closeBtn.addEventListener('click', () => {
+                modal.classList.remove('active');
+            });
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) modal.classList.remove('active');
+            });
+
+            saveBtn.addEventListener('click', () => {
+                const title = document.getElementById('bookTitle').value.trim();
+                if (!title) {
+                    alert('Пожалуйста, введите название книги');
+                    return;
+                }
+                const author = document.getElementById('bookAuthor').value.trim();
+                const rating = parseInt(document.getElementById('bookRating').value, 10);
+                const note = document.getElementById('bookNote').value.trim();
+
+                const newBook = {
+                    id: Date.now(),
+                    title: title,
+                    author: author || 'Автор не указан',
+                    rating: rating || 0,
+                    note: note,
+                    month: selectedMonth,
+                    year: selectedYear
+                };
+
+                books.push(newBook);
+                saveBooks();
+                modal.classList.remove('active');
+            });
+
+            // ===== ЭКСПОРТ =====
+            document.getElementById('exportBtn').addEventListener('click', () => {
+                const data = JSON.stringify(books, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `book_journal_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            // ===== ИМПОРТ =====
+            document.getElementById('importBtn').addEventListener('click', () => {
+                document.getElementById('fileInput').click();
+            });
+
+            document.getElementById('fileInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    try {
+                        const imported = JSON.parse(ev.target.result);
+                        if (Array.isArray(imported)) {
+                            books = imported;
+                            saveBooks();
+                            alert('Дневник восстановлен!');
+                        } else {
+                            alert('Неверный формат файла');
+                        }
+                    } catch (err) {
+                        alert('Ошибка при чтении файла');
+                    }
+                };
+                reader.readAsText(file);
+                this.value = '';
+            });
+
+            loadBooks();
+        })();
+    </script>
+</body>
+</html>
